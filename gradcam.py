@@ -6,7 +6,7 @@ from torchvision import models, transforms
 
 
 class LungGradCAM:
-    def __init__(self, num_classes=2, weights_path=None):
+    def __init__(self, num_classes=3, weights_path=None):
         self.device = torch.device("cpu")
         self.model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
         in_features = self.model.fc.in_features
@@ -79,5 +79,5 @@ class LungGradCAM:
             "original": resized_rgb,
             "heatmap": heatmap_rgb,
             "overlay": overlay_rgb,
-      }
-      
+        }
+        

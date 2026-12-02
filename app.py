@@ -8,7 +8,6 @@ st.set_page_config(
     layout="wide",
 )
 
-# Clean dark theme styling matching your layout
 st.markdown(
     """
     <style>
@@ -54,11 +53,6 @@ st.markdown(
         border-radius: 10px;
         padding: 1.1rem 1.25rem;
         margin-bottom: 1rem;
-    }
-    .footer-text {
-        font-size: 0.85rem;
-        color: #9CA3AF;
-        line-height: 1.7;
     }
     </style>
     """,
@@ -128,28 +122,15 @@ with col_pred:
             unsafe_allow_html=True,
         )
 
-        # Class probabilities
         for idx, name in enumerate(CLASS_NAMES):
             p = float(probs[idx])
             st.write(f"**{name}:** {p * 100:.2f}%")
             st.progress(min(max(p, 0.0), 1.0))
 
-        # Grad-CAM Heatmap & Overlay
         st.markdown("#### Grad-CAM Visual Explanation")
         g1, g2 = st.columns(2)
         with g1:
             st.image(result["heatmap"], caption="Grad-CAM Heatmap", use_container_width=True)
         with g2:
             st.image(result["overlay"], caption="Overlay on CT", use_container_width=True)
-
-# Clean Divider & Footer
-st.markdown("---")
-st.markdown(
-    """
-    <div class="footer-text">
-        <b>Built by Anjali | Model: ResNet-18 + Grad-CAM | Project: Lung Cancer Detection</b><br>
-        ⚠️ <i>Disclaimer: This is an academic project demo, not for real medical diagnosis.</i>
-    </div>
-    """,
-    unsafe_allow_html=True,
-        )
+    

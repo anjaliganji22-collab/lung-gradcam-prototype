@@ -7,6 +7,7 @@ from torchvision import models, transforms
 
 class LungGradCAM:
     def __init__(self, num_classes=3, weights_path=None):
+        self.num_classes = num_classes
         self.device = torch.device("cpu")
         self.model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
         in_features = self.model.fc.in_features
@@ -48,10 +49,11 @@ class LungGradCAM:
 
         self.model.zero_grad()
         logits = self.model(input_tensor)
-        probs = F.softmax(logits, dim=1)[0]
+        probs = F.softmax(logits, dim=1).squeeze(0).detach().cpu().numpy()
+        probs = np.atleast_1d(probs)
 
-        pred_idx = int(torch.argmax(probs).item())
-        pred_prob = float(probs[pred_idx].item())
+        pred_idx = int(np.argmax(probs))
+        pred_prob = float(probs[pred_idx])
 
         score = logits[0, pred_idx]
         score.backward()
@@ -75,7 +77,7 @@ class LungGradCAM:
         return {
             "pred_idx": pred_idx,
             "pred_prob": pred_prob,
-            "probs": probs.detach().cpu().numpy(),
+            "probs": probs,
             "original": resized_rgb,
             "heatmap": heatmap_rgb,
             "overlay": overlay_rgb,

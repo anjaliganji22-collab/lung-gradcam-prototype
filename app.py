@@ -60,17 +60,16 @@ st.markdown(
 )
 
 CLASS_NAMES = ["Benign", "Malignant", "Normal"]
-WEIGHTS_PATH = None  # Update to "model/lung_cnn.pth" once trained
+WEIGHTS_PATH = None
 
 
 @st.cache_resource
-def load_explainer(weights_path):
-    return LungGradCAM(num_classes=len(CLASS_NAMES), weights_path=weights_path)
+def load_explainer(num_classes, weights_path):
+    return LungGradCAM(num_classes=num_classes, weights_path=weights_path)
 
 
-explainer = load_explainer(WEIGHTS_PATH)
+explainer = load_explainer(len(CLASS_NAMES), WEIGHTS_PATH)
 
-# Header Section
 st.markdown(
     '<div class="main-title">🫁 Lung Cancer Detection with Grad-CAM</div>',
     unsafe_allow_html=True,
@@ -84,7 +83,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Two-Column Main Workspace
 col_upload, col_pred = st.columns([1, 1], gap="large")
 
 with col_upload:
@@ -107,9 +105,15 @@ with col_pred:
         with st.spinner("Analyzing CT scan with ResNet-18 + Grad-CAM..."):
             result = explainer.predict_and_explain(image)
 
-        pred_label = CLASS_NAMES[result["pred_idx"]]
-        confidence_pct = result["pred_prob"] * 100
         probs = result["probs"]
+        num_probs = len(probs)
+        pred_idx = min(int(result["pred_idx"]), num_probs - 1)
+        pred_label = (
+            CLASS_NAMES[pred_idx]
+            if pred_idx < len(CLASS_NAMES)
+            else f"Class {pred_idx}"
+        )
+        confidence_pct = float(probs[pred_idx]) * 100
 
         st.markdown(
             f"""
@@ -122,7 +126,8 @@ with col_pred:
             unsafe_allow_html=True,
         )
 
-        for idx, name in enumerate(CLASS_NAMES):
+        for idx in range(num_probs):
+            name = CLASS_NAMES[idx] if idx < len(CLASS_NAMES) else f"Class {idx}"
             p = float(probs[idx])
             st.write(f"**{name}:** {p * 100:.2f}%")
             st.progress(min(max(p, 0.0), 1.0))
@@ -133,4 +138,4 @@ with col_pred:
             st.image(result["heatmap"], caption="Grad-CAM Heatmap", use_container_width=True)
         with g2:
             st.image(result["overlay"], caption="Overlay on CT", use_container_width=True)
-    
+            
